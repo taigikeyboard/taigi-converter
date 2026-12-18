@@ -206,6 +206,24 @@ describe("convert API", () => {
   it("er\u011b tone 6", () => strictEqual(convert("er\u011b", "tl", "zhuyin"), "\u311c\u31a4\u02c7"));
   it("--ah neutral tone", () => strictEqual(convert("--ah", "tl", "zhuyin"), "\u02d9\u311a\u31b7"));
   it("tl to poj ing to eng", () => ok(convert("p\u00eeng", "tl", "poj").includes("\u00eang")));
+  it("tl eng preserves eng to poj and maps to \u311d\u3125 in zhuyin", () => {
+    strictEqual(convert("t\u00e9ng", "tl", "poj"), "t\u00e9ng");
+    strictEqual(convert("ts\u0113ng", "tl", "poj"), "ch\u0113ng");
+    strictEqual(convert("t\u00e9ng", "tl", "zhuyin"), "\u3109\u311d\u3125\u02cb");
+    strictEqual(convert("\u00e9ng-ts\u0113ng", "tl", "zhuyin"), "\u311d\u3125\u02cb \u3117\u311d\u3125\u02eb");
+  });
+  it("poj eng maps to ing in tl and \u3127\u3125 in zhuyin", () => {
+    strictEqual(convert("t\u00e9ng", "poj", "tl"), "t\u00edng");
+    strictEqual(convert("ch\u00eang", "poj", "tl"), "ts\u00eeng");
+    strictEqual(convert("t\u00e9ng", "poj", "zhuyin"), "\u3109\u3127\u3125\u02cb");
+    strictEqual(convert("ch\u00eang", "poj", "zhuyin"), "\u3110\u3127\u3125\u02ca");
+  });
+  it("zhuyin \u311d\u3125 and \u311d\u31ad convert to tl eng", () => {
+    strictEqual(convert("\u3109\u311d\u3125\u02cb", "zhuyin", "tl"), "t\u00e9ng");
+    strictEqual(convert("\u3109\u311d\u31ad\u02cb", "zhuyin", "tl"), "t\u00e9ng");
+    strictEqual(convert("\u3109\u3127\u3125\u02cb", "zhuyin", "tl"), "t\u00edng");
+    strictEqual(convert("\u3109\u3127\u31ad\u02cb", "zhuyin", "tl"), "t\u00edng");
+  });
   it("preserves non syllable text", () => ok(convert("hello-world", "tl", "poj").includes("-")));
   it("preserves case title", () => ok(convert("T\u00e2i-g\u00ed", "tl", "poj")[0] === "T"));
   it("uppercase nasalization uses capital modifier", () => ok(convert("PIANN", "tl", "poj").includes("\u1d3a")));

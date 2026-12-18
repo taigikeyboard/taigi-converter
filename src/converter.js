@@ -1,4 +1,4 @@
-import { isStopTone, normalizeToTl, parseSyllable, splitInitialFinal, stripToneMark } from "./phonetics.js";
+import { isPojSpelled, isStopTone, normalizeToTl, parseSyllable, splitInitialFinal, stripToneMark } from "./phonetics.js";
 import { toTl } from "./tl.js";
 import { toPoj, toPojTrad } from "./poj.js";
 import { fromZhuyin, toZhuyin } from "./zhuyin.js";
@@ -21,7 +21,7 @@ export function convert(text, source, target) {
   if (source === "zhuyin") {
     const numbered = segmentWords(fromZhuyin(text));
     if (target === "braille") return toBraille(numbered);
-    return toToneMark(numbered, target);
+    return toToneMark(numbered, target, { keepTlEng: true });
   }
 
   if (source === "braille") {
@@ -31,11 +31,13 @@ export function convert(text, source, target) {
   }
 
   if (target === "braille") {
-    return toBraille(toToneNumber(text));
+    const tlText = source === "poj" ? convert(text, "poj", "tl") : text;
+    return toBraille(toToneNumber(tlText));
   }
 
   if (target === "zhuyin") {
-    const numbered = toToneNumber(text);
+    const tlText = source === "poj" ? convert(text, "poj", "tl") : text;
+    const numbered = toToneNumber(tlText);
     return numbered.split("\n").map(line => {
       const parts = [];
       line.split(" ").forEach(word => {
@@ -55,9 +57,10 @@ export function convert(text, source, target) {
   }
 
   const assembler = target === "tl" ? toTl : pojAssembler(target);
+  const parseOpts = { keepTlEng: source === "tl" };
   return text.replace(SYLLABLE_RE, (match) => {
     try {
-      const [initial, final, tone] = parseSyllable(match);
+      const [initial, final, tone] = parseSyllable(match, parseOpts);
       const caseType = detectCase(match);
       const result = assembler(initial, final, tone);
       return applyCase(result, caseType);
@@ -115,12 +118,13 @@ export function toToneNumberAscii(text) {
     .replaceAll("ᴺ", "NN");
 }
 
-export function toToneMark(text, system = "tl") {
+export function toToneMark(text, system = "tl", options = {}) {
   const assembler = system === "tl" ? toTl : pojAssembler(system);
   return text.replace(SYLLABLE_RE, (match) => {
     if (!/[0-9]$/.test(match)) return match;
     try {
-      const [initial, final, tone] = parseSyllable(match);
+      const keepTlEng = options.keepTlEng ?? (system === "tl" && !isPojSpelled(match));
+      const [initial, final, tone] = parseSyllable(match, { keepTlEng });
       const caseType = detectCase(match);
       const result = assembler(initial, final, tone);
       return applyCase(result, caseType);

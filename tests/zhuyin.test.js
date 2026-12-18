@@ -29,7 +29,37 @@ describe("toZhuyin", () => {
   it("ir vowel after tsh (no palatalization)", () => strictEqual(toZhuyin("tshir1"), "\u3118\u31a8 "));
   it("ir vowel after j (no palatalization)", () => strictEqual(toZhuyin("jir5"), "\u31a1\u31a8\u02ca"));
   it("ir family irinn after ts", () => strictEqual(toZhuyin("tsirinn5"), "\u3117\u31a8\u31aa\u02ca"));
-  it("ir family irng after s", () => strictEqual(toZhuyin("sirng1"), "\u3119\u31a8\u31ad "));
+  it("ir family irng after s", () => strictEqual(toZhuyin("sirng1"), "\u3119\u31a8\u3125 "));
+  it("oral vowel + ng coda uses eng", () => {
+    strictEqual(toZhuyin("ing1"), "\u3127\u3125 ");
+    strictEqual(toZhuyin("ung1"), "\u3128\u3125 ");
+    strictEqual(toZhuyin("tsung7"), "\u3117\u3128\u3125\u02eb");
+    strictEqual(toZhuyin("irng1"), "\u31a8\u3125 ");
+    strictEqual(toZhuyin("erng1"), "\u311c\u3125 ");
+    strictEqual(toZhuyin("terng2"), "\u3109\u311c\u3125\u02cb");
+    strictEqual(toZhuyin("orng1"), "\u311c\u3125 ");
+    strictEqual(toZhuyin("aing1"), "\u311e\u3125 ");
+    strictEqual(toZhuyin("eng1"), "\u311d\u3125 ");
+    strictEqual(toZhuyin("teng2"), "\u3109\u311d\u3125\u02cb");
+    strictEqual(toZhuyin("aung1"), "\u3120\u3125 ");
+  });
+  it("ang/ong and syllabic ng keep existing TPS finals", () => {
+    strictEqual(toZhuyin("ang1"), "\u3124 ");
+    strictEqual(toZhuyin("ong1"), "\u31b2 ");
+    strictEqual(toZhuyin("ng5"), "\u31ad\u02ca");
+    strictEqual(toZhuyin("kng1"), "\u310d\u31ad ");
+  });
+  it("fromZhuyin round-trips oral vowel + eng and accepts legacy ng", () => {
+    strictEqual(fromZhuyin("\u3128\u3125 "), "ung1");
+    strictEqual(fromZhuyin("\u311d\u3125 "), "eng1");
+    strictEqual(fromZhuyin("\u311d\u31ad "), "eng1");
+    strictEqual(fromZhuyin("\u3127\u31ad "), "ing1");
+    strictEqual(fromZhuyin("\u3128\u31ad "), "ung1");
+    strictEqual(fromZhuyin("\u31a8\u31ad "), "irng1");
+    strictEqual(fromZhuyin("\u311c\u31ad "), "erng1");
+    strictEqual(fromZhuyin("\u311e\u31ad "), "aing1");
+    strictEqual(fromZhuyin("\u3120\u31ad "), "aung1");
+  });
   it("ir vowel after k unaffected", () => strictEqual(toZhuyin("kir1"), "\u310d\u31a8 "));
   it("tone 6", () => strictEqual(toZhuyin("ka6"), "\u310d\u311a\u02c7"));
   it("punctuation comma", () => ok(toZhuyin("ka1,").includes("\uff0c")));
