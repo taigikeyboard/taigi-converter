@@ -32,7 +32,7 @@
     "cli"
   ],
   "author": "siansiansu",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "homepage": "https://github.com/taigikeyboard/taigi-converter#readme",
   "repository": {
     "type": "git",
