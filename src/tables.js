@@ -72,7 +72,7 @@ export const ZHUYIN_INITIALS = [
 export const ZHUYIN_VOWELS = [
   ["ainn", "\u31ae"], ["aunn", "\u31af"], ["ann", "\u31a9"], ["enn", "\u31a5"],
   ["inn", "\u31aa"], ["onn", "\u31a7"], ["unn", "\u31ab"],
-  ["ang", "\u3124"], ["ong", "\u31b2"], ["oo", "\u31a6"], ["ee", "\u311d"],
+  ["ang", "\u3124"], ["ong", "\u31b2"], ["eng", "\u311d\u3125"], ["oo", "\u31a6"], ["ee", "\u311d"],
   ["er", "\u311c"], ["or", "\u311c"], ["ir", "\u31a8"],
   ["ai", "\u311e"], ["au", "\u3120"], ["am", "\u31b0"], ["an", "\u3122"],
   ["om", "\u31b1"], ["ng", "\u31ad"],

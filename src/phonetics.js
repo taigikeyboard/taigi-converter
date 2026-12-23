@@ -1,8 +1,8 @@
 import { COMBINING_TO_TONE_NUM, COMBINING_PATTERN, TL_FINALS, TL_INITIALS } from "./tables.js";
 
-export function parseSyllable(text) {
+export function parseSyllable(text, options) {
   const [bare, tone] = stripToneMark(text);
-  const normalized = normalizeToTl(bare.toLowerCase());
+  const normalized = normalizeToTl(bare.toLowerCase(), options);
   const [initial, final] = splitInitialFinal(normalized);
   const finalTone = tone || (isStopTone(final) ? "4" : "1");
   return [initial, final, finalTone];
@@ -35,8 +35,19 @@ export function isStopTone(final) {
   return cleaned.endsWith("p") || cleaned.endsWith("t") || cleaned.endsWith("k") || cleaned.endsWith("h");
 }
 
-export function normalizeToTl(text) {
-  return text
+export function isPojSpelled(syllable) {
+  const lowered = syllable.toLowerCase();
+  return lowered.startsWith("ch")
+    || lowered.includes("oa")
+    || lowered.includes("oe")
+    || lowered.endsWith("ek")
+    || lowered.includes("\u0358")
+    || lowered.includes("\u207f")
+    || lowered.includes("\u1d3a");
+}
+
+export function normalizeToTl(text, { keepTlEng = false } = {}) {
+  let out = text
     .replaceAll("ch", "ts")
     .replaceAll("ou", "oo")
     .replaceAll("o\u0358", "oo")
@@ -46,8 +57,11 @@ export function normalizeToTl(text) {
     .replaceAll("\u207f", "nn")
     .replaceAll("\u1d3a", "nn")
     .replaceAll("oa", "ua")
-    .replaceAll("oe", "ue")
-    .replaceAll("eng", "ing")
+    .replaceAll("oe", "ue");
+  if (!keepTlEng) {
+    out = out.replaceAll("eng", "ing");
+  }
+  return out
     .replaceAll("ek", "ik")
     .replaceAll("oonn", "onn");
 }
