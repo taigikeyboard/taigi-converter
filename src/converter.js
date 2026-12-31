@@ -1,7 +1,7 @@
 import { isPojSpelled, isStopTone, isTlSpelled, normalizeToTl, parseSyllable, splitInitialFinal, stripToneMark } from "./phonetics.js";
 import { toTl } from "./tl.js";
 import { toPoj, toPojTrad } from "./poj.js";
-import { fromZhuyin, isZhuyin, isZhuyinPunctOnly, toZhuyin } from "./zhuyin.js";
+import { fromZhuyin, isZhuyin, isZhuyinPunctOnly, pairStraightQuotes, toZhuyin } from "./zhuyin.js";
 import { fromBraille, isBraille, toBraille } from "./braille.js";
 import { segmentWords } from "./segmenter.js";
 
@@ -60,7 +60,7 @@ export function convert(text, source, target) {
 
   if (target === "zhuyin") {
     const tlText = source === "poj" ? convert(text, "poj", "tl") : text;
-    const numbered = toToneNumber(tlText);
+    const numbered = pairStraightQuotes(toToneNumber(tlText));
     return numbered.split("\n").map(line => {
       const parts = [];
       line.replaceAll(", \u201c", "\uff1a \u300c").split(" ").forEach(word => {
@@ -81,7 +81,13 @@ export function convert(text, source, target) {
       });
       let out = "";
       for (let i = 0; i < parts.length; i++) {
-        if (i > 0 && !TPS_PUNCT_ONLY_RE.test(parts[i - 1]) && !TPS_PUNCT_ONLY_RE.test(parts[i])) {
+        if (
+          i > 0 &&
+          !TPS_PUNCT_ONLY_RE.test(parts[i - 1]) &&
+          !TPS_PUNCT_ONLY_RE.test(parts[i]) &&
+          parts[i - 1] !== '"' &&
+          parts[i] !== '"'
+        ) {
           out += " ";
         }
         out += parts[i];

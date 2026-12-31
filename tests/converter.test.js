@@ -203,6 +203,13 @@ describe("convert API", () => {
       strictEqual(convert(input, "auto", "zhuyin"), input, `auto->zhuyin: ${input}`);
     }
   });
+  it("paired ASCII double quotes convert to 「」 in TPS and unpaired quote stays literal", () => {
+    strictEqual(convert('"l\u00ed h\u00f3"', "tl", "zhuyin"), "\u300c\u310c\u3127\u02cb \u310f\u311b\u02cb\u300d");
+    strictEqual(convert('"a" "e"', "tl", "zhuyin"), "\u300c\u311a\u300d\u300c\u31a4\u300d");
+    strictEqual(convert('"l\u00ed h\u00f3', "tl", "zhuyin"), '"\u310c\u3127\u02cb \u310f\u311b\u02cb');
+    strictEqual(convert('a"', "tl", "zhuyin"), '\u311a"');
+    strictEqual(convert('"a" "e', "tl", "zhuyin"), '\u300c\u311a\u300d"\u31a4');
+  });
   it("\u908a pinn", () => strictEqual(convert("pinn", "tl", "zhuyin"), "\u3105\u31aa"));
   // neutral tone: ˙ (U+02D9) before every syllable after `--` up to the word end, original
   // tone mark kept (zi-hi.com TPS article: the neutral mark is U+02D9, written before the syllable)

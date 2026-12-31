@@ -52,6 +52,26 @@ export function isZhuyinPunctOnly(text) {
   return TPS_MAPPED_PUNCT_RE.test(text) && !/[\p{Script=Latin}\p{Script=Han}]/u.test(text);
 }
 
+export function pairStraightQuotes(text) {
+  let total = 0;
+  for (const ch of text) {
+    if (ch === '"') total++;
+  }
+  const paired = total - (total % 2);
+  if (paired === 0) return text;
+  let seen = 0;
+  let out = "";
+  for (const ch of text) {
+    if (ch === '"' && seen < paired) {
+      out += seen % 2 === 0 ? "\u300c" : "\u300d";
+      seen++;
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+}
+
 export function fromZhuyin(text) {
   let remaining = text;
   const parts = [];
@@ -235,6 +255,7 @@ export function toZhuyin(text, { encodeSafe = false } = {}) {
     if (!matched) break;
   }
 
+  result = pairStraightQuotes(result);
   result = result.replaceAll("--", "\u02d9");
 
   return result;
