@@ -207,6 +207,24 @@ describe("parseSyllable", () => {
     strictEqual(final, "eeh");
     strictEqual(tone, "4");
   });
+
+  it("POJ nasalized checked-tone -hⁿ normalizes to TL -nnh", () => {
+    for (const [input, expInit, expFinal, expTone] of [
+      ["ah\u207f", "", "annh", "4"],
+      ["a\u030dh\u207f", "", "annh", "8"],
+      ["oh\u207f", "", "onnh", "4"],
+      ["o\u0358h\u207f", "", "onnh", "4"],
+      ["eh\u207f", "", "ennh", "4"],
+      ["ih\u207f", "", "innh", "4"],
+      ["koah\u207f", "k", "uannh", "4"],
+      ["AH\u1d3a", "", "annh", "4"],
+    ]) {
+      const [initial, final, tone] = parseSyllable(input);
+      strictEqual(initial, expInit, input);
+      strictEqual(final, expFinal, input);
+      strictEqual(tone, expTone, input);
+    }
+  });
 });
 
 describe("isTlSpelled / isPojSpelled tone 9 marks", () => {

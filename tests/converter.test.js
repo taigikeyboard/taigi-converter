@@ -116,7 +116,7 @@ describe("convert API", () => {
   });
   it("tl to zhuyin punct separated", () => {
     const result = convert("s\u00ed, g\u00edn", "tl", "zhuyin");
-    strictEqual(result, "\u3112\u3127\u02cb \uff0c \u30a3\u3127\u3123\u02cb".replace("\u30a3", "\u31a3"));
+    strictEqual(result, "\u3112\u3127\u02cb\uff0c\u31a3\u3127\u3123\u02cb");
   });
   it("Han-ts\u00ee m\u0304-kiann lo\u030dh-th\u00f3o nu\u0101", () => {
     strictEqual(convert("Han-ts\u00ee m\u0304-kiann lo\u030dh-th\u00f3o nu\u0101", "tl", "zhuyin"),
@@ -148,11 +148,29 @@ describe("convert API", () => {
   });
   it("Tsi\u030dt ki tsh\u00e1u, tsi\u030dt ti\u00e1m l\u014do", () => {
     strictEqual(convert("Tsi\u030dt ki tsh\u00e1u, tsi\u030dt ti\u00e1m l\u014do", "tl", "zhuyin"),
-      "\u3110\u3127\u31b5\u0307 \u310d\u3127 \u3118\u3120\u02cb \uff0c \u3110\u3127\u31b5\u0307 \u3109\u3127\u31b0\u02cb \u310c\u31a6\u02eb");
+      "\u3110\u3127\u31b5\u0307 \u310d\u3127 \u3118\u3120\u02cb\uff0c\u3110\u3127\u31b5\u0307 \u3109\u3127\u31b0\u02cb \u310c\u31a6\u02eb");
   });
   it("Ts\u00ecng-l\u00e2ng \u00ea \u00ec-ki\u00e0n i it-kh\u00e0i hu\u00e1n-tu\u00ec.", () => {
     strictEqual(convert("Ts\u00ecng-l\u00e2ng \u00ea \u00ec-ki\u00e0n i it-kh\u00e0i hu\u00e1n-tu\u00ec.", "tl", "zhuyin"),
-      "\u3110\u3127\u3125\u02ea \u310c\u3124\u02ca \u31a4\u02ca \u3127\u02ea \u310d\u3127\u3122\u02ea \u3127 \u3127\u31b5 \u310e\u311e\u02ea \u310f\u3128\u3122\u02cb \u3109\u3128\u3127\u02ea \u3002");
+      "\u3110\u3127\u3125\u02ea \u310c\u3124\u02ca \u31a4\u02ca \u3127\u02ea \u310d\u3127\u3122\u02ea \u3127 \u3127\u31b5 \u310e\u311e\u02ea \u310f\u3128\u3122\u02cb \u3109\u3128\u3127\u02ea\u3002");
+  });
+  it("tl to zhuyin full sentence with curly quotes and comma-quote", () => {
+    const input = "Sio\u030dk-g\u00ed k\u00f3ng, \u201cL\u00e2ng ts\u0113 u\u0113 t\u014d ts\u0113, sam sik l\u00e2ng k\u00f3ng ng\u00f3o sik u\u0113.\u201d Khui-hu\u0113 n\u0101 tshut-ts\u0101i l\u00e2ng kh\u00ec huat-gi\u00e2n, \u00e1n-ne b\u00fa sann m\u00ea sann ji\u030dt m\u0101 b\u0113 suah, ts\u00fa-tsh\u00ee-j\u00een i\u00e1u-s\u012b \u00e0i si\u00f3 tsat--tsi\u030dt-\u0113 khah h\u00f3.";
+    const expected = "\u3112\u3127\u31a6\u31bb\u0307 \u31a3\u3127\u02cb \u310d\u31b2\u02cb\uff1a\u300c\u310c\u3124\u02ca \u3117\u31a4\u02eb \u3128\u31a4\u02eb \u3109\u311b\u02eb \u3117\u31a4\u02eb\uff0c\u3119\u31b0 \u3112\u3127\u31bb \u310c\u3124\u02ca \u310d\u31b2\u02cb \u312b\u31a6\u02cb \u3112\u3127\u31bb \u3128\u31a4\u02eb\u3002\u300d\u310e\u3128\u3127 \u310f\u3128\u31a4\u02eb \u310b\u311a\u02eb \u3118\u3128\u31b5 \u3117\u311e\u02eb \u310c\u3124\u02ca \u310e\u3127\u02ea \u310f\u3128\u311a\u31b5 \u31a3\u3127\u3122\u02ca\uff0c\u3122\u02cb \u310b\u31a4 \u31a0\u3128\u02cb \u3119\u31a9 \u3107\u31a4\u02ca \u3119\u31a9 \u31a2\u3127\u31b5\u0307 \u3107\u311a\u02eb \u31a0\u31a4\u02eb \u3119\u3128\u311a\u31b7\uff0c\u3117\u3128\u02cb \u3111\u3127\u02ca \u31a2\u3127\u3123\u02ca \u3127\u3120\u02cb \u3112\u3127\u02eb \u311e\u02ea \u3112\u3127\u311b\u02cb \u3117\u311a\u31b5 \u02d9\u3110\u3127\u31b5\u0307 \u02d9\u31a4\u02eb \u310e\u311a\u31b7 \u310f\u311b\u02cb\u3002";
+    strictEqual(convert(input, "tl", "zhuyin"), expected);
+  });
+  it("tl to zhuyin extended punctuation and tone 1 before punctuation", () => {
+    strictEqual(convert("ka, \u2018l\u00e2ng\u2019; (ts\u0113): [a] ~ {e} <i\u030dt>", "tl", "zhuyin"), "\u310d\u311a\uff0c\u300e\u310c\u3124\u02ca\u300f\uff1b\uff08\u3117\u31a4\u02eb\uff09\uff1a\uff3b\u311a\uff3d\uff5e\uff5b\u31a4\uff5d\u3008\u3127\u31b5\u0307\u3009");
+  });
+  it("zhuyin to tl full sentence with quotes, punctuation spacing and capitalization", () => {
+    const input = "\u3112\u3127\u31a6\u31bb\u0307 \u31a3\u3127\u02cb \u310d\u31b2\u02cb\uff1a\u300c\u310c\u3124\u02ca \u3117\u31a4\u02eb \u3128\u31a4\u02eb \u3109\u311b\u02eb \u3117\u31a4\u02eb\uff0c\u3119\u31b0 \u3112\u3127\u31bb \u310c\u3124\u02ca \u310d\u31b2\u02cb \u312b\u31a6\u02cb \u3112\u3127\u31bb \u3128\u31a4\u02eb\u3002\u300d\u310e\u3128\u3127 \u310f\u3128\u31a4\u02eb \u310b\u311a\u02eb \u3118\u3128\u31b5 \u3117\u311e\u02eb \u310c\u3124\u02ca \u310e\u3127\u02ea \u310f\u3128\u311a\u31b5 \u31a3\u3127\u3122\u02ca\uff0c\u3122\u02cb \u310b\u31a4 \u31a0\u3128\u02cb \u3119\u31a9 \u3107\u31a4\u02ca \u3119\u31a9 \u31a2\u3127\u31b5\u0307 \u3107\u311a\u02eb \u31a0\u31a4\u02eb \u3119\u3128\u311a\u31b7\uff0c\u3117\u3128\u02cb \u3111\u3127\u02ca \u31a2\u3127\u3123\u02ca \u3127\u3120\u02cb \u3112\u3127\u02eb \u311e\u02ea \u3112\u3127\u311b\u02cb \u3117\u311a\u31b5 \u02d9\u3110\u3127\u31b5\u0307 \u02d9\u31a4\u02eb \u310e\u311a\u31b7 \u310f\u311b\u02cb\u3002";
+    const result = convert(input, "zhuyin", "tl");
+    ok(result.includes("k\u00f3ng, \u201cL\u00e2ng-ts\u0113"));
+    ok(result.includes("u\u0113.\u201d Khui-hu\u0113"));
+  });
+  it("zhuyin to tl ideographic comma one-way mapping", () => {
+    strictEqual(convert("\u311a \u3001\u31a4 ", "zhuyin", "tl"), "A, e");
+    strictEqual(convert("a, e", "tl", "zhuyin"), "\u311a\uff0c\u31a4");
   });
   it("\u908a pinn", () => strictEqual(convert("pinn", "tl", "zhuyin"), "\u3105\u31aa"));
   // neutral tone: ˙ (U+02D9) before every syllable after `--` up to the word end, original
@@ -162,7 +180,7 @@ describe("convert API", () => {
   it("neutral tone twice in a word", () => strictEqual(convert("t\u0144g--l\u00e2i--ah", "tl", "zhuyin"), "\u3109\u31ad\u02cb \u02d9\u310c\u311e\u02ca \u02d9\u311a\u31b7"));
   it("neutral tone word-initial", () => strictEqual(convert("--\u00ea", "tl", "zhuyin"), "\u02d9\u31a4\u02ca"));
   it("neutral tone resets at a space", () => strictEqual(convert("\u0101u--ji\u030dt k\u00e1", "tl", "zhuyin"), "\u3120\u02eb \u02d9\u31a2\u3127\u31b5\u0307 \u310d\u311a\u02cb"));
-  it("neutral tone: trailing punctuation token gets no dot", () => strictEqual(convert("tsia\u030dh--ah.", "tl", "zhuyin"), "\u3110\u3127\u311a\u31b7\u0307 \u02d9\u311a\u31b7 \u3002"));
+  it("neutral tone: trailing punctuation token gets no dot", () => strictEqual(convert("tsia\u030dh--ah.", "tl", "zhuyin"), "\u3110\u3127\u311a\u31b7\u0307 \u02d9\u311a\u31b7\u3002"));
   // zhuyin \u2192 tl: every neutral syllable gets its own `--` (TPS has no hyphen rule to tell
   // `-\u00e1` from `--ah`); a \u02d9 right after a syllable is tone 8, before one it is neutral
   it("zhuyin neutral dot to tl --", () => strictEqual(convert("\u310a\u3127\u31a9 \u02d9\u3109\u3127\u311b\u31b7\u0307", "zhuyin", "tl"), "thiann--tio\u030dh"));
@@ -183,7 +201,7 @@ describe("convert API", () => {
     strictEqual(convert("\u746a\u9e97\u00b7\u5c45\u79ae \u311a\u02cb", "zhuyin", "tl"), "\u746a\u9e97\u00b7\u5c45\u79ae\u00e1");
     strictEqual(convert("A\u00b7B \u311a\u02cb", "zhuyin", "tl"), "A\u00b7B\u00e1");
     strictEqual(convert("\u311a\u02cb\u00b7", "zhuyin", "tl"), "\u00e1\u00b7");
-    strictEqual(convert("\u311a \u00b7\u3002\u311a", "zhuyin", "tl"), "A\u00b7. a");
+    strictEqual(convert("\u311a \u00b7\u3002\u311a", "zhuyin", "tl"), "A\u00b7. A");
   });
   it("zhuyin neutral mark resets at a line break", () => strictEqual(convert("\u311a\u02cb \u02d9\n\u3105\u311a\u02cb", "zhuyin", "tl"), "\u00e1\np\u00e1"));
   it("zhuyin neutral mark carries across a space", () => {
@@ -559,5 +577,53 @@ describe("traditional POJ tone 9 on a bare a", () => {
   });
   it("leaves a tilde on other letters alone", () => {
     strictEqual(toToneNumber("ñ"), "ñ");
+  });
+});
+
+describe("POJ nasalized checked-tone (-hⁿ)", () => {
+  it("converts POJ ahⁿ to TL annh, TPS ㆩㆷ, and preserves POJ ahⁿ", () => {
+    strictEqual(convert("ah\u207f", "poj", "tl"), "annh");
+    strictEqual(convert("ah\u207f", "poj", "zhuyin"), "\u31a9\u31b7");
+    strictEqual(convert("ah\u207f", "poj", "poj"), "ah\u207f");
+    strictEqual(convert("ah\u207f", "auto", "poj"), "ah\u207f");
+    strictEqual(convert("ah\u207f", "poj", "poj-trad"), "ah\u207f");
+    strictEqual(toToneMark("ah\u207f4", "poj"), "ah\u207f");
+    strictEqual(toToneMark("ah\u207f8", "poj"), "a\u030dh\u207f");
+    strictEqual(convert("a\u030dh\u207f", "poj", "tl"), "a\u030dnnh");
+    strictEqual(convert("a\u030dh\u207f", "poj", "zhuyin"), "\u31a9\u31b7\u0307");
+    strictEqual(convert("a\u030dh\u207f", "auto", "poj"), "a\u030dh\u207f");
+    strictEqual(convert("AH\u1d3a", "poj", "tl"), "ANNH");
+    strictEqual(convert("AH\u1d3a", "auto", "poj"), "AH\u1d3a");
+  });
+
+  it("keeps standard -ⁿh when converting from TL -nnh or TPS to POJ", () => {
+    strictEqual(convert("annh", "tl", "poj"), "a\u207fh");
+    strictEqual(convert("annh", "auto", "poj"), "a\u207fh");
+    strictEqual(convert("annh", "tl", "poj-trad"), "a\u207fh");
+    strictEqual(convert("a\u030dnnh", "tl", "poj"), "a\u030d\u207fh");
+    strictEqual(convert("\u31a9\u31b7", "zhuyin", "poj"), "a\u207fh");
+    strictEqual(convert("\u31a9\u31b7", "zhuyin", "tl"), "annh");
+  });
+
+  it("supports other nasalized vowels with -hⁿ / -nnh bidirectionally", () => {
+    const cases = [
+      ["oh\u207f", "onnh", "o\u207fh", "\u31a7\u31b7"],
+      ["eh\u207f", "ennh", "e\u207fh", "\u31a5\u31b7"],
+      ["ih\u207f", "innh", "i\u207fh", "\u31aa\u31b7"],
+      ["koah\u207f", "kuannh", "koa\u207fh", "\u310d\u3128\u31a9\u31b7"],
+    ];
+    for (const [pojHn, tlNnh, pojNh, tps] of cases) {
+      strictEqual(convert(pojHn, "poj", "tl"), tlNnh, `${pojHn} -> tl`);
+      strictEqual(convert(pojHn, "poj", "zhuyin"), tps, `${pojHn} -> zhuyin`);
+      strictEqual(convert(pojHn, "poj", "poj"), pojHn, `${pojHn} -> poj`);
+      strictEqual(convert(pojHn, "auto", "poj"), pojHn, `${pojHn} auto -> poj`);
+      strictEqual(convert(tlNnh, "tl", "poj"), pojNh, `${tlNnh} -> poj`);
+      strictEqual(convert(tlNnh, "auto", "poj"), pojNh, `${tlNnh} auto -> poj`);
+      strictEqual(convert(tps, "zhuyin", "poj"), pojNh, `${tps} -> poj`);
+      strictEqual(convert(tps, "zhuyin", "tl"), tlNnh, `${tps} -> tl`);
+    }
+    strictEqual(convert("o\u0358h\u207f", "poj", "tl"), "onnh");
+    strictEqual(convert("o\u0358h\u207f", "poj", "zhuyin"), "\u31a7\u31b7");
+    strictEqual(convert("o\u0358h\u207f", "poj", "poj"), "o\u0358h\u207f");
   });
 });

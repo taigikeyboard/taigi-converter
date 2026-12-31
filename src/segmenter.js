@@ -32,6 +32,10 @@ function segmentRun(syllables) {
   return result.join(" ");
 }
 
+const OPEN_PUNCT = /^[\u201c\u2018(\[{<]$/;
+const CLOSE_PUNCT = /^[\u201d\u2019)\]}>]$/;
+const SPACE_AFTER_PUNCT = /^[,.;:?!]$/;
+
 function segmentLine(line) {
   const tokens = [];
   let current = "";
@@ -50,14 +54,23 @@ function segmentLine(line) {
   if (current) tokens.push({ type: "run", value: current });
 
   return tokens.map((tok, i) => {
+    const prev = tokens[i - 1];
+    const next = tokens[i + 1];
     if (tok.type !== "run") {
-      const next = tokens[i + 1];
-      if (/[,.?]/.test(tok.value) && next && next.type === "run") {
-        return tok.value + " ";
+      let out = tok.value;
+      if (OPEN_PUNCT.test(tok.value) && prev && prev.type === "run") {
+        out = " " + out;
       }
-      return tok.value;
+      if (
+        (SPACE_AFTER_PUNCT.test(tok.value) || CLOSE_PUNCT.test(tok.value)) &&
+        next &&
+        (next.type === "run" || OPEN_PUNCT.test(next.value))
+      ) {
+        out = out + " ";
+      }
+      return out;
     }
-    return tok.value.split("--").map((part, i) => i === 0 ? segmentStressed(part) : part).join("--");
+    return tok.value.split("--").map((part, j) => j === 0 ? segmentStressed(part) : part).join("--");
   }).join("");
 }
 
@@ -69,8 +82,10 @@ function segmentStressed(run) {
 
 export function segmentWords(text) {
   let out = text.split("\n").map(segmentLine).join("\n");
-  if (/[,.?]/.test(out)) {
+  if (/[,.?;:!]/.test(out)) {
     out = out.replace(/[a-zA-Z]/, ch => ch.toUpperCase());
   }
+  out = out.replace(/([.?!][\u201d\u2019)\]}]*\s+[\u201c\u2018(\[{]*)([a-zA-Z])/g, (_, pre, ch) => pre + ch.toUpperCase());
+  out = out.replace(/([,:]\s+[\u201c\u2018])([a-zA-Z])/g, (_, pre, ch) => pre + ch.toUpperCase());
   return out;
 }

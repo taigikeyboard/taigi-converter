@@ -64,6 +64,13 @@ describe("toZhuyin", () => {
   it("tone 6", () => strictEqual(toZhuyin("ka6"), "\u310d\u311a\u02c7"));
   it("punctuation comma", () => ok(toZhuyin("ka1,").includes("\uff0c")));
   it("punctuation period", () => ok(toZhuyin("ka1.").includes("\u3002")));
+  it("leading curly quote stripped before syllable", () => {
+    strictEqual(toZhuyin("\u201clang5"), "\u300c\u310c\u3124\u02ca");
+    strictEqual(toZhuyin("\u2018a1\u2019"), "\u300e\u311a \u300f");
+  });
+  it("comma + opening curly quote maps to colon + corner bracket", () => {
+    strictEqual(toZhuyin("kong2, \u201c"), "\u310d\u31b2\u02cb\uff1a\u300c");
+  });
 });
 
 describe("isZhuyin", () => {
@@ -97,6 +104,12 @@ describe("fromZhuyin", () => {
   it("multi syllable", () => strictEqual(fromZhuyin("\u3119\u3128\u02ca\u3105\u31a4\u31bb\u0307"), "su5-pek8"));
   it("punctuation comma", () => strictEqual(fromZhuyin("\u310d\u311a \uff0c"), "ka1,"));
   it("punctuation period", () => strictEqual(fromZhuyin("\u310d\u311a \u3002"), "ka1."));
+  it("reverse punctuation mappings", () => {
+    strictEqual(fromZhuyin("\u300c\u310c\u3124\u02ca\u300d"), "\u201clang5\u201d");
+    strictEqual(fromZhuyin("\u300e\u311a \u300f\uff1b\uff1a\uff5e\uff3b\uff3d\uff5b\uff5d\u3008\u3009\uff08\uff09"), "\u2018a1\u2019;:~[]{}<>()");
+    strictEqual(fromZhuyin("\u310d\u31b2\u02cb\uff1a\u300c\u310c\u3124\u02ca"), "kong2, \u201clang5");
+    strictEqual(fromZhuyin("\u311a \u3001\u31a4 "), "a1,e1");
+  });
   it("newline preserved", () => strictEqual(fromZhuyin("\u310d\u311a \n\u3119\u3128\u02ca"), "ka1\nsu5"));
   it("aspirated ph", () => strictEqual(fromZhuyin("\u3106\u311a "), "pha1"));
   it("extra space between tone-marked syllables", () => strictEqual(fromZhuyin("\u310d\u311a\u02cb \u3119\u3128\u02ca"), "ka2-su5"));

@@ -69,6 +69,8 @@ export function normalizeToTl(text, { keepTlEng = false } = {}) {
     .replaceAll("\u1e73", "ir")
     .replaceAll("o\u0324", "er")
     .replaceAll("e\u0358", "ee")
+    .replaceAll("h\u207f", "nnh")
+    .replaceAll("h\u1d3a", "nnh")
     .replaceAll("\u207f", "nn")
     .replaceAll("\u1d3a", "nn")
     .replaceAll("oa", "ua")

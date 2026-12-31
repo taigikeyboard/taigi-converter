@@ -3,8 +3,9 @@ import {
   POJ_TRAD_FINAL_SUBS, TONE_NUM_TO_COMBINING
 } from "./tables.js";
 
-export function toPojTrad(initial, final, tone) {
-  const pojFinal = applyFinalSubs(final, POJ_TRAD_FINAL_SUBS);
+export function toPojTrad(initial, final, tone, { nasalAfterH = false } = {}) {
+  let pojFinal = applyFinalSubs(final, POJ_TRAD_FINAL_SUBS);
+  if (nasalAfterH) pojFinal = pojFinal.replaceAll("\u207fh", "h\u207f");
   const pojInitial = tradInitial(initial, pojFinal);
   let mark = TONE_NUM_TO_COMBINING[tone] || "";
   if (tone === "9") mark = final === "a" ? "̃" : "̆";
@@ -26,9 +27,10 @@ function placePojToneMarkTrad(final, mark) {
   return placePojToneMark(final, mark);
 }
 
-export function toPoj(initial, final, tone) {
+export function toPoj(initial, final, tone, { nasalAfterH = false } = {}) {
   const pojInitial = POJ_INITIAL_FROM_TL[initial] || initial;
-  const pojFinal = applyFinalSubs(final, POJ_FINAL_SUBS);
+  let pojFinal = applyFinalSubs(final, POJ_FINAL_SUBS);
+  if (nasalAfterH) pojFinal = pojFinal.replaceAll("\u207fh", "h\u207f");
   let mark = TONE_NUM_TO_COMBINING[tone] || "";
   if (tone === "9") mark = "\u0306";
   const markedFinal = placePojToneMark(pojFinal, mark);
