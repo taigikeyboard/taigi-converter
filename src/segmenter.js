@@ -64,7 +64,7 @@ function segmentLine(line) {
       if (
         (SPACE_AFTER_PUNCT.test(tok.value) || CLOSE_PUNCT.test(tok.value)) &&
         next &&
-        (next.type === "run" || OPEN_PUNCT.test(next.value))
+        ((next.type === "run" && !next.value.startsWith("-")) || OPEN_PUNCT.test(next.value))
       ) {
         out = out + " ";
       }

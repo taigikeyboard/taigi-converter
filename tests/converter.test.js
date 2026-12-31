@@ -210,6 +210,19 @@ describe("convert API", () => {
     strictEqual(convert('a"', "tl", "zhuyin"), '\u311a"');
     strictEqual(convert('"a" "e', "tl", "zhuyin"), '\u300c\u311a\u300d"\u31a4');
   });
+  it("neutral tone after closing punctuation has no extra space in TL <-> TPS round-trip", () => {
+    const tl = "\u201cb\u00f4 b\u00ed kiam j\u016bn-gue\u030dh\u201d--looh.";
+    const tps = convert(tl, "tl", "zhuyin");
+    strictEqual(tps, "\u300c\u31a0\u311b\u02ca \u31a0\u3127\u02cb \u310d\u3127\u31b0 \u31a1\u3128\u3123\u02eb \u31a3\u3128\u31a4\u31b7\u0307\u300d\u02d9\u310c\u31a6\u31b7\u3002");
+    ok(tps.includes("\u300d\u02d9"));
+    const back = convert(tps, "zhuyin", "tl");
+    ok(back.includes("\u201d--looh."));
+    ok(!back.includes("\u201d --looh."));
+
+    const parenTps = convert("(j\u016bn-gue\u030dh)--looh.", "tl", "zhuyin");
+    strictEqual(parenTps, "\uff08\u31a1\u3128\u3123\u02eb \u31a3\u3128\u31a4\u31b7\u0307\uff09\u02d9\u310c\u31a6\u31b7\u3002");
+    strictEqual(convert(parenTps, "zhuyin", "tl"), "(J\u016bn-gue\u030dh)--looh.");
+  });
   it("\u908a pinn", () => strictEqual(convert("pinn", "tl", "zhuyin"), "\u3105\u31aa"));
   // neutral tone: ˙ (U+02D9) before every syllable after `--` up to the word end, original
   // tone mark kept (zi-hi.com TPS article: the neutral mark is U+02D9, written before the syllable)
