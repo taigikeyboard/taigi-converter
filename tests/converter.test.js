@@ -188,6 +188,21 @@ describe("convert API", () => {
     strictEqual(convert("\uff01l\u00ed h\u00f3", "tl", "zhuyin"), "\uff01\u310c\u3127\u02cb \u310f\u311b\u02cb");
     strictEqual(convert("l\u00ed,h\u00f3", "tl", "zhuyin"), "\u310c\u3127\u02cb\uff0c\u310f\u311b\u02cb");
   });
+  it("standalone TPS fullwidth punctuation converts to TL/POJ under auto and stays unchanged for zhuyin", () => {
+    for (const [input, expected] of [
+      ["\uff01", "!"],
+      ["\u3001", ","],
+      ["\u300c", "\u201c"],
+      ["\uff1a\u300c", ", \u201c"],
+      ["\uff0c\u300c\u300d\uff1f\uff01\uff1a\u3001", ", \u201c\u201d?!:,"],
+    ]) {
+      strictEqual(convert(input, "auto", "tl"), expected, `auto->tl: ${input}`);
+      strictEqual(convert(input, "auto", "poj"), expected, `auto->poj: ${input}`);
+      strictEqual(convert(input, "auto", "poj-trad"), expected, `auto->poj-trad: ${input}`);
+      strictEqual(convert(input, "zhuyin", "tl"), expected, `zhuyin->tl: ${input}`);
+      strictEqual(convert(input, "auto", "zhuyin"), input, `auto->zhuyin: ${input}`);
+    }
+  });
   it("\u908a pinn", () => strictEqual(convert("pinn", "tl", "zhuyin"), "\u3105\u31aa"));
   // neutral tone: ˙ (U+02D9) before every syllable after `--` up to the word end, original
   // tone mark kept (zi-hi.com TPS article: the neutral mark is U+02D9, written before the syllable)

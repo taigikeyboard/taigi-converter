@@ -1,7 +1,7 @@
 import { isPojSpelled, isStopTone, isTlSpelled, normalizeToTl, parseSyllable, splitInitialFinal, stripToneMark } from "./phonetics.js";
 import { toTl } from "./tl.js";
 import { toPoj, toPojTrad } from "./poj.js";
-import { fromZhuyin, isZhuyin, toZhuyin } from "./zhuyin.js";
+import { fromZhuyin, isZhuyin, isZhuyinPunctOnly, toZhuyin } from "./zhuyin.js";
 import { fromBraille, isBraille, toBraille } from "./braille.js";
 import { segmentWords } from "./segmenter.js";
 
@@ -26,6 +26,10 @@ export function convert(text, source, target) {
   if (source === "auto") {
     if (isZhuyin(text)) return convert(text, "zhuyin", target);
     if (isBraille(text)) return convert(text, "braille", target);
+    if (isZhuyinPunctOnly(text)) {
+      if (target === "zhuyin") return text;
+      return convert(text, "zhuyin", target);
+    }
     if (target === "poj" || target === "poj-trad") {
       return assembleSyllables(text, pojAssembler(target), (match) => ({
         keepTlEng: isTlSpelled(match) && !isPojSpelled(match),

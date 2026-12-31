@@ -283,7 +283,7 @@
 
   <script type="module">
     import { convert, detectToTl, toAscii, toTlTrad, toToneNumber, toToneMark } from "./src/converter.js";
-    import { isZhuyin, fromZhuyin } from "./src/zhuyin.js";
+    import { isZhuyin, isZhuyinPunctOnly, fromZhuyin } from "./src/zhuyin.js";
     import { isBraille, fromBraille } from "./src/braille.js";
     import { segmentWords } from "./src/segmenter.js";
 
@@ -334,16 +334,18 @@
         return;
       }
 
+      const treatAsZhuyin = isZhuyin(text) || isZhuyinPunctOnly(text);
+
       let numbered = "";
       try {
-        numbered = isZhuyin(text) ? segmentWords(fromZhuyin(text))
+        numbered = treatAsZhuyin ? segmentWords(fromZhuyin(text))
           : isBraille(text) ? fromBraille(text)
             : toToneNumber(text);
       } catch { }
 
       let tlMarks = "";
       try {
-        tlMarks = isZhuyin(text) ? convert(text, "zhuyin", "tl")
+        tlMarks = treatAsZhuyin ? convert(text, "zhuyin", "tl")
           : isBraille(text) ? toToneMark(numbered, "tl")
             : detectToTl(text);
       } catch { }
@@ -370,7 +372,7 @@
       try { pojNumOu = toAscii(pojTradNumRaw, "poj-trad"); } catch { }
 
       let tps = "";
-      try { tps = convert(tlMarks, "tl", "zhuyin"); } catch { }
+      try { tps = isZhuyinPunctOnly(text) ? text : convert(tlMarks, "tl", "zhuyin"); } catch { }
 
       let braille = "";
       try { braille = convert(tlMarks, "tl", "braille"); } catch { }

@@ -42,9 +42,14 @@ for (const [tps, ascii] of PUNCTUATION_PAIRS) {
 REV_PUNCT.set("\u3001", ",");
 
 const ZHUYIN_RE = /[\u3100-\u312F\u31A0-\u31BF]/;
+const TPS_MAPPED_PUNCT_RE = /[。，、？！；：．「」『』～［］｛｝〈〉（）]/;
 
 export function isZhuyin(text) {
   return ZHUYIN_RE.test(text);
+}
+
+export function isZhuyinPunctOnly(text) {
+  return TPS_MAPPED_PUNCT_RE.test(text) && !/[\p{Script=Latin}\p{Script=Han}]/u.test(text);
 }
 
 export function fromZhuyin(text) {
