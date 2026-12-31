@@ -42,6 +42,8 @@ describe("segmentWords", () => {
     assert.equal(segmentWords("a1(e1)i1"), "a1 (e1) i1");
     assert.equal(segmentWords("\u201ca1\u201d--looh4."), "\u201cA1\u201d--looh4.");
     assert.equal(segmentWords("(a1)--looh4."), "(A1)--looh4.");
+    assert.equal(segmentWords("a1,--looh4."), "A1, --looh4.");
+    assert.equal(segmentWords("a1!--looh4."), "A1! --looh4.");
   });
 
   it("capitalizes first letter when punctuation present", () => {

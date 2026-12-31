@@ -222,6 +222,10 @@ describe("convert API", () => {
     const parenTps = convert("(j\u016bn-gue\u030dh)--looh.", "tl", "zhuyin");
     strictEqual(parenTps, "\uff08\u31a1\u3128\u3123\u02eb \u31a3\u3128\u31a4\u31b7\u0307\uff09\u02d9\u310c\u31a6\u31b7\u3002");
     strictEqual(convert(parenTps, "zhuyin", "tl"), "(J\u016bn-gue\u030dh)--looh.");
+
+    // Non-paired punctuation still keeps a space before -- when converting TPS -> TL
+    strictEqual(convert("\u311a\uff0c\u02d9\u310c\u31a6\u31b7\u3002", "zhuyin", "tl"), "A, --looh.");
+    strictEqual(convert("\u311a\uff01\u02d9\u310c\u31a6\u31b7\u3002", "zhuyin", "tl"), "A! --looh.");
   });
   it("\u908a pinn", () => strictEqual(convert("pinn", "tl", "zhuyin"), "\u3105\u31aa"));
   // neutral tone: ˙ (U+02D9) before every syllable after `--` up to the word end, original

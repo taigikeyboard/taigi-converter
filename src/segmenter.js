@@ -33,7 +33,7 @@ function segmentRun(syllables) {
 }
 
 const OPEN_PUNCT = /^[\u201c\u2018(\[{<]$/;
-const CLOSE_PUNCT = /^[\u201d\u2019)\]}>]$/;
+const CLOSE_PUNCT = /^[\u201d\u2019)\]}>\u300d\u300f\uff09\uff3d\uff5d\u3009\u300b\u3011]$/;
 const SPACE_AFTER_PUNCT = /^[,.;:?!]$/;
 
 function segmentLine(line) {
@@ -62,9 +62,11 @@ function segmentLine(line) {
         out = " " + out;
       }
       if (
-        (SPACE_AFTER_PUNCT.test(tok.value) || CLOSE_PUNCT.test(tok.value)) &&
         next &&
-        ((next.type === "run" && !next.value.startsWith("-")) || OPEN_PUNCT.test(next.value))
+        (
+          (SPACE_AFTER_PUNCT.test(tok.value) && (next.type === "run" || OPEN_PUNCT.test(next.value))) ||
+          (CLOSE_PUNCT.test(tok.value) && ((next.type === "run" && !next.value.startsWith("-")) || OPEN_PUNCT.test(next.value)))
+        )
       ) {
         out = out + " ";
       }
