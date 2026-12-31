@@ -14,8 +14,10 @@ function pojAssembler(target) {
 
 const SYLLABLE_RE = /([\p{Script=Latin}\p{M}ⁿᴺ]+[0-9]?)/gu;
 const POJ_NASAL_AFTER_H_RE = /h[\u207f\u1d3a][0-9]?$/i;
-const TPS_PUNCT_RE = /([。，？．「」『』；：～［］｛｝〈〉（）]+)/;
-const TPS_PUNCT_ONLY_RE = /^[。，？．「」『』；：～［］｛｝〈〉（）]+$/;
+const TPS_PUNCT_CLASS = "。，、？！；：．「」『』～［］｛｝〈〉（）《》【】—…";
+const TPS_PUNCT_RE = new RegExp(`([${TPS_PUNCT_CLASS}]+)`);
+const TPS_PUNCT_ONLY_RE = new RegExp(`^[${TPS_PUNCT_CLASS}]+$`);
+const ZHUYIN_TOKEN_SPLIT_RE = new RegExp(`([${TPS_PUNCT_CLASS}\\u201c\\u201d\\u2018\\u2019\\u00b7,.?!;:~\\[\\]{}<>()"]+)`);
 
 export function convert(text, source, target) {
   if (!SYSTEMS.has(source)) throw new Error(`Unknown source system: ${source}`);
@@ -61,11 +63,14 @@ export function convert(text, source, target) {
         word.split("--").forEach((segment, k) => {
           segment.split("-").forEach(t => {
             if (!t) return;
-            const neutral = k > 0 && /\p{L}/u.test(t);
-            const tps = toZhuyin((neutral ? "--" : "") + t).trimEnd();
-            tps.split(TPS_PUNCT_RE).forEach(s => {
-              const trimmed = s.trimEnd();
-              if (trimmed) parts.push(trimmed);
+            t.split(ZHUYIN_TOKEN_SPLIT_RE).forEach(piece => {
+              if (!piece) return;
+              const neutral = k > 0 && /\p{L}/u.test(piece);
+              const tps = toZhuyin((neutral ? "--" : "") + piece).trimEnd();
+              tps.split(TPS_PUNCT_RE).forEach(s => {
+                const trimmed = s.trimEnd();
+                if (trimmed) parts.push(trimmed);
+              });
             });
           });
         });

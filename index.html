@@ -392,14 +392,42 @@
     inputEl.addEventListener("input", update);
     inputEl.focus();
 
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-9999px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      try {
+        document.execCommand("copy");
+      } finally {
+        document.body.removeChild(ta);
+      }
+      return Promise.resolve();
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      }
+      return fallbackCopy(text);
+    }
+
     document.querySelector(".results").addEventListener("click", (e) => {
       const el = e.target.closest(".result-value");
       if (!el || el.classList.contains("placeholder")) return;
-      navigator.clipboard.writeText(el.textContent);
-      el.classList.remove("copied");
-      void el.offsetWidth;
-      el.classList.add("copied");
-      setTimeout(() => el.classList.remove("copied"), 1000);
+      copyText(el.textContent).then(() => {
+        el.classList.remove("copied");
+        void el.offsetWidth;
+        el.classList.add("copied");
+        clearTimeout(el._copiedTimer);
+        el._copiedTimer = setTimeout(() => el.classList.remove("copied"), 1000);
+      });
     });
   </script>
 </body>

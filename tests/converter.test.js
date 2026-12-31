@@ -172,6 +172,22 @@ describe("convert API", () => {
     strictEqual(convert("\u311a \u3001\u31a4 ", "zhuyin", "tl"), "A, e");
     strictEqual(convert("a, e", "tl", "zhuyin"), "\u311a\uff0c\u31a4");
   });
+  it("exclamation mark ! converts to fullwidth ！ in TPS with no surrounding spaces", () => {
+    strictEqual(convert("ka!", "tl", "zhuyin"), "\u310d\u311a\uff01");
+    strictEqual(convert("L\u00ed h\u00f3!", "tl", "zhuyin"), "\u310c\u3127\u02cb \u310f\u311b\u02cb\uff01");
+    strictEqual(convert("k\u00f3ng! L\u00e2ng", "tl", "zhuyin"), "\u310d\u31b2\u02cb\uff01\u310c\u3124\u02ca");
+    strictEqual(convert("tsia\u030dh--ah!", "tl", "zhuyin"), "\u3110\u3127\u311a\u31b7\u0307 \u02d9\u311a\u31b7\uff01");
+    strictEqual(convert("\u310d\u31b2\u02cb\uff01\u310c\u3124\u02ca", "zhuyin", "tl"), "K\u00f3ng! L\u00e2ng");
+  });
+  it("fullwidth TPS punctuation adjacent to romanization converts cleanly with no extra spaces", () => {
+    strictEqual(convert("\u300cl\u00ed h\u00f3\u300d", "auto", "zhuyin"), "\u300c\u310c\u3127\u02cb \u310f\u311b\u02cb\u300d");
+    strictEqual(convert("\uff08g\u00f3a\uff09\u00ea", "auto", "zhuyin"), "\uff08\u31a3\u3128\u311a\u02cb\uff09\u31a4\u02ca");
+    strictEqual(convert("g\u00f3a\uff08l\u00ed\uff09", "auto", "zhuyin"), "\u31a3\u3128\u311a\u02cb\uff08\u310c\u3127\u02cb\uff09");
+    strictEqual(convert("k\u00f3ng\uff1a\u300cL\u00e2ng\u300d", "auto", "zhuyin"), "\u310d\u31b2\u02cb\uff1a\u300c\u310c\u3124\u02ca\u300d");
+    strictEqual(convert("a\u3001e", "tl", "zhuyin"), "\u311a\u3001\u31a4");
+    strictEqual(convert("\uff01l\u00ed h\u00f3", "tl", "zhuyin"), "\uff01\u310c\u3127\u02cb \u310f\u311b\u02cb");
+    strictEqual(convert("l\u00ed,h\u00f3", "tl", "zhuyin"), "\u310c\u3127\u02cb\uff0c\u310f\u311b\u02cb");
+  });
   it("\u908a pinn", () => strictEqual(convert("pinn", "tl", "zhuyin"), "\u3105\u31aa"));
   // neutral tone: ˙ (U+02D9) before every syllable after `--` up to the word end, original
   // tone mark kept (zi-hi.com TPS article: the neutral mark is U+02D9, written before the syllable)
