@@ -1,7 +1,7 @@
 import { isPojSpelled, isStopTone, isTlSpelled, normalizeToTl, parseSyllable, splitInitialFinal, stripToneMark } from "./phonetics.js";
 import { toTl } from "./tl.js";
 import { toPoj, toPojTrad } from "./poj.js";
-import { fromZhuyin, isZhuyin, toZhuyin } from "./zhuyin.js";
+import { fromZhuyin, isZhuyin, isZhuyinPunctOnly, pairStraightQuotes, toZhuyin } from "./zhuyin.js";
 import { fromBraille, isBraille, toBraille } from "./braille.js";
 import { segmentWords } from "./segmenter.js";
 
@@ -13,6 +13,11 @@ function pojAssembler(target) {
 }
 
 const SYLLABLE_RE = /([\p{Script=Latin}\p{M}ⁿᴺ]+[0-9]?)/gu;
+const POJ_NASAL_AFTER_H_RE = /h[\u207f\u1d3a][0-9]?$/i;
+const TPS_PUNCT_CLASS = "。，、？！；：．「」『』～［］｛｝〈〉（）《》【】—…";
+const TPS_PUNCT_RE = new RegExp(`([${TPS_PUNCT_CLASS}]+)`);
+const TPS_PUNCT_ONLY_RE = new RegExp(`^[${TPS_PUNCT_CLASS}]+$`);
+const ZHUYIN_TOKEN_SPLIT_RE = new RegExp(`([${TPS_PUNCT_CLASS}\\u201c\\u201d\\u2018\\u2019\\u00b7,.?!;:~\\[\\]{}<>()"]+)`);
 
 export function convert(text, source, target) {
   if (!SYSTEMS.has(source)) throw new Error(`Unknown source system: ${source}`);
@@ -21,6 +26,15 @@ export function convert(text, source, target) {
   if (source === "auto") {
     if (isZhuyin(text)) return convert(text, "zhuyin", target);
     if (isBraille(text)) return convert(text, "braille", target);
+    if (isZhuyinPunctOnly(text)) {
+      if (target === "zhuyin") return text;
+      return convert(text, "zhuyin", target);
+    }
+    if (target === "poj" || target === "poj-trad") {
+      return assembleSyllables(text, pojAssembler(target), (match) => ({
+        keepTlEng: isTlSpelled(match) && !isPojSpelled(match),
+      }));
+    }
     return convert(detectToTl(text), "tl", target);
   }
   if (target === "tl-trad") {
@@ -46,22 +60,39 @@ export function convert(text, source, target) {
 
   if (target === "zhuyin") {
     const tlText = source === "poj" ? convert(text, "poj", "tl") : text;
-    const numbered = toToneNumber(tlText);
+    const numbered = pairStraightQuotes(toToneNumber(tlText));
     return numbered.split("\n").map(line => {
       const parts = [];
-      line.split(" ").forEach(word => {
+      line.replaceAll(", \u201c", "\uff1a \u300c").split(" ").forEach(word => {
         word.split("--").forEach((segment, k) => {
           segment.split("-").forEach(t => {
             if (!t) return;
-            const neutral = k > 0 && /\p{L}/u.test(t);
-            const tps = toZhuyin((neutral ? "--" : "") + t).trimEnd();
-            tps.split(/([。，？．「」]+)/).forEach(s => {
-              if (s) parts.push(s);
+            t.split(ZHUYIN_TOKEN_SPLIT_RE).forEach(piece => {
+              if (!piece) return;
+              const neutral = k > 0 && /\p{L}/u.test(piece);
+              const tps = toZhuyin((neutral ? "--" : "") + piece).trimEnd();
+              tps.split(TPS_PUNCT_RE).forEach(s => {
+                const trimmed = s.trimEnd();
+                if (trimmed) parts.push(trimmed);
+              });
             });
           });
         });
       });
-      return parts.join(" ");
+      let out = "";
+      for (let i = 0; i < parts.length; i++) {
+        if (
+          i > 0 &&
+          !TPS_PUNCT_ONLY_RE.test(parts[i - 1]) &&
+          !TPS_PUNCT_ONLY_RE.test(parts[i]) &&
+          parts[i - 1] !== '"' &&
+          parts[i] !== '"'
+        ) {
+          out += " ";
+        }
+        out += parts[i];
+      }
+      return out;
     }).join("\n");
   }
 
@@ -158,7 +189,8 @@ function assembleSyllables(text, assembler, parseOptionsFor, only = /./) {
     if (!only.test(match)) return match;
     try {
       const [initial, final, tone] = parseSyllable(match, parseOptionsFor(match));
-      return applyCase(assembler(initial, final, tone), detectCase(match));
+      const pojOpts = POJ_NASAL_AFTER_H_RE.test(match) ? { nasalAfterH: true } : undefined;
+      return applyCase(assembler(initial, final, tone, pojOpts), detectCase(match));
     } catch {
       return match;
     }

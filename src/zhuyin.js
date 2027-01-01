@@ -29,12 +29,47 @@ REV_VOWELS.push(["\u311d\u31ad", "eng"], ["\u3125", "ng"]);
 REV_VOWELS.sort((a, b) => b[0].length - a[0].length);
 const REV_TONES = buildReverseTones();
 
-const REV_PUNCT = new Map(PUNCTUATION_PAIRS.map(([tps, ascii]) => [tps, ascii.trim()]));
+const REV_PUNCT_MULTI = PUNCTUATION_PAIRS
+  .filter(([tps]) => tps.length > 1)
+  .sort((a, b) => b[0].length - a[0].length);
+
+const REV_PUNCT = new Map();
+for (const [tps, ascii] of PUNCTUATION_PAIRS) {
+  if (tps.length === 1 && !REV_PUNCT.has(tps)) {
+    REV_PUNCT.set(tps, ascii.trim());
+  }
+}
+REV_PUNCT.set("\u3001", ",");
 
 const ZHUYIN_RE = /[\u3100-\u312F\u31A0-\u31BF]/;
+const TPS_MAPPED_PUNCT_RE = /[。，、？！；：．「」『』～［］｛｝〈〉（）]/;
 
 export function isZhuyin(text) {
   return ZHUYIN_RE.test(text);
+}
+
+export function isZhuyinPunctOnly(text) {
+  return TPS_MAPPED_PUNCT_RE.test(text) && !/[\p{Script=Latin}\p{Script=Han}]/u.test(text);
+}
+
+export function pairStraightQuotes(text) {
+  let total = 0;
+  for (const ch of text) {
+    if (ch === '"') total++;
+  }
+  const paired = total - (total % 2);
+  if (paired === 0) return text;
+  let seen = 0;
+  let out = "";
+  for (const ch of text) {
+    if (ch === '"' && seen < paired) {
+      out += seen % 2 === 0 ? "\u300c" : "\u300d";
+      seen++;
+    } else {
+      out += ch;
+    }
+  }
+  return out;
 }
 
 export function fromZhuyin(text) {
@@ -103,6 +138,15 @@ export function fromZhuyin(text) {
 
     flushSyllable();
     dropNeutralMark();
+    for (const [tps, ascii] of REV_PUNCT_MULTI) {
+      if (remaining.startsWith(tps)) {
+        parts.push({ type: "other", value: ascii });
+        remaining = remaining.slice(tps.length);
+        matched = true;
+        break;
+      }
+    }
+    if (matched) continue;
     parts.push({ type: "other", value: REV_PUNCT.get(remaining[0]) ?? remaining[0] });
     remaining = remaining.slice(1);
   }
@@ -211,6 +255,7 @@ export function toZhuyin(text, { encodeSafe = false } = {}) {
     if (!matched) break;
   }
 
+  result = pairStraightQuotes(result);
   result = result.replaceAll("--", "\u02d9");
 
   return result;

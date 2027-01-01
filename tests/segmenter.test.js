@@ -31,8 +31,19 @@ describe("segmentWords", () => {
   });
 
   it("preserves punctuation with space after", () => {
-    assert.equal(segmentWords("li2-ho2.gua2-beh4"), "Li2-ho2. gua2-beh4");
+    assert.equal(segmentWords("li2-ho2.gua2-beh4"), "Li2-ho2. Gua2-beh4");
     assert.equal(segmentWords("li2-ho2,gua2-beh4"), "Li2-ho2, gua2-beh4");
+  });
+
+  it("handles quote and bracket boundary spacing and capitalization", () => {
+    assert.equal(segmentWords("kong2, \u201clang5-tse7\u201dkhui1-hue7."), "Kong2, \u201cLang5-tse7\u201d khui1-hue7.");
+    assert.equal(segmentWords("ue7.\u201dkhui1-hue7"), "Ue7.\u201d Khui1-hue7");
+    assert.equal(segmentWords("kong2\u201clang5\u201d"), "kong2 \u201clang5\u201d");
+    assert.equal(segmentWords("a1(e1)i1"), "a1 (e1) i1");
+    assert.equal(segmentWords("\u201ca1\u201d--looh4."), "\u201cA1\u201d--looh4.");
+    assert.equal(segmentWords("(a1)--looh4."), "(A1)--looh4.");
+    assert.equal(segmentWords("a1,--looh4."), "A1, --looh4.");
+    assert.equal(segmentWords("a1!--looh4."), "A1! --looh4.");
   });
 
   it("capitalizes first letter when punctuation present", () => {
